@@ -11,6 +11,13 @@ versions are on the [releases page](https://github.com/Joshua-Fields/pemba/relea
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+Connect to a managed Postgres server the platform trust store cannot verify, close an engine at
+a known moment, delete relationships inside your own transaction, explain a check in one line,
+and test an application's permissions with `pemba.testing`. No migration is needed from 0.3.0: public APIs keep working and storage
+formats are unchanged. A custom store keeps compiling, because `WritableStore::close` is provided.
+
 ### Added
 
 - `CheckTrace::reason()` in Rust and `CheckTrace.reason()` in Python: one line saying why a
@@ -22,15 +29,6 @@ versions are on the [releases page](https://github.com/Joshua-Fields/pemba/relea
   Postgres schema and drop it afterwards. `pemba.pytest_plugin` wraps them as opt-in fixtures
   (`docs/06-api.md` §2.6). No new dependency: the Postgres helpers use psycopg 3 or psycopg2 if
   installed.
-
-## [0.4.0] - YYYY-MM-DD
-
-Connect to a managed Postgres server the platform trust store cannot verify, close an engine at
-a known moment, and delete relationships inside your own transaction. No migration is needed from 0.3.0: public APIs keep working and storage
-formats are unchanged. A custom store keeps compiling, because `WritableStore::close` is provided.
-
-### Added
-
 - `Engine::close()` in Rust, and `Engine.close()`, `Engine.closed`, `with Engine...` and
   `aio.close()` in Python. Closes every pooled connection at a known moment, so a database can
   be dropped straight after it. Idempotent; it waits for calls in flight. Every later use fails
@@ -54,6 +52,14 @@ formats are unchanged. A custom store keeps compiling, because `WritableStore::c
 ### Changed
 
 - `examples/django` closes its engines with `close()` rather than `gc.collect()`.
+
+### Security
+
+- The Rust SQLite store builds against `rusqlite` 0.41, which bundles SQLite 3.54.1, fixing
+  RUSTSEC-2026-0459 (CVE-2026-119375: stale page-cache memory read through a crafted `-wal`
+  file). The Python package uses the interpreter's own SQLite and is not affected by this copy.
+  `serde_json` and `serde` were updated past RUSTSEC-2026-0649, -0650 and -0659 and yanked
+  versions.
 
 ## [0.3.0] - 2026-11-03
 
