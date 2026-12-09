@@ -14,8 +14,8 @@ None of these has been made by this record or by green CI.
   here. Needle does not need it. OQ-069 also still reads "open for maintainer review".
 - [ ] **What the next versions are called.** M8 had 0.5.0, and the Django helper had 0.4.0. Here,
   neither has a version. `docs/08-milestones.md` and `ROADMAP.md` say so.
-- [ ] **The release date.** `CHANGELOG.md` has `## [0.4.0] - YYYY-MM-DD` for the maintainer to
-  fill before tagging. The release notes are extracted from that section.
+- [x] **The release date.** 2026-12-09, set by the maintainer on 2026-12-09. The release notes
+  are extracted from that `CHANGELOG.md` section.
 - [ ] **Explicit approval of the exact candidate SHA** before merge, tag and publication.
 - [ ] **Text on `main` between merge and publication.** `README.md` and the guides name 0.4.0
   and point to the releases page for what is published, and `ROADMAP.md` lists 0.4.0 under
@@ -27,6 +27,15 @@ Still open, for the maintainer alone:
 - [ ] Protected `pypi` environment review of the tag artifacts.
 - [ ] Authenticated registry ownership, publisher, access and 2FA settings.
 - [ ] Announcement decision.
+
+## Added after the candidate (2026-12-09)
+
+The maintainer chose on 2026-12-09 to ship PR #118 in 0.4.0: `CheckTrace.reason()`,
+`pemba.testing` and `pemba.pytest_plugin`, and the `rusqlite` 0.41 bump for RUSTSEC-2026-0459
+with the lockfile updates for the `serde_json`/`serde` advisories. #118's CI passed except
+`smoke (macos-x86_64, Python 3.14)`, which GitHub cancelled twice because no hosted macOS runner
+acquired it ("not acquired by Runner of type hosted"). It never ran, so this release has no
+result for that cell from #118; the tag's wheel workflow runs it again before PyPI.
 
 ## Scope and compatibility
 

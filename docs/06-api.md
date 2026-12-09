@@ -151,7 +151,7 @@ impl CheckTrace {
     pub fn to_json(&self) -> String;          // §3.1
     pub fn render(&self) -> String;           // what `pemba check --explain` prints
     pub fn render_ansi(&self) -> String;      // the same with ANSI colour
-    pub fn reason(&self) -> String;           // one line for an end user (§3.2), unreleased
+    pub fn reason(&self) -> String;           // one line for an end user (§3.2), since 0.4.0
 }
 #[non_exhaustive] pub struct TraceNode {
     pub id: u32, pub node: String, pub kind: TraceKind, pub expr: Option<String>,
@@ -697,7 +697,7 @@ class CheckTrace:                         # frozen; T4.1
     allowed: bool; revision: Revision; truncated: bool; root: "TraceNode"
     def to_dict(self) -> dict[str, Any]: ...  # exactly the `pemba check --json` shape (§3.1)
     def render(self) -> str: ...              # exactly the `--explain` text, no colour
-    def reason(self) -> str: ...              # one line for an end user (§3.2), unreleased
+    def reason(self) -> str: ...              # one line for an end user (§3.2), since 0.4.0
 
 class TraceNode:                          # frozen; fields as in §3.1, `duration_ns: int`
     id: int; node: str; kind: str; expr: str | None; role: str | None
@@ -961,7 +961,7 @@ committed transaction exactly this way
 (<https://www.sqlite.org/howtocorrupt.html>, §2.2–2.3). Windows locks per handle and is
 not affected, but the same rule applies so code stays portable.
 
-### 2.6 Test helpers (`pemba.testing`, `pemba.pytest_plugin`, unreleased)
+### 2.6 Test helpers (`pemba.testing`, `pemba.pytest_plugin`, since 0.4.0)
 
 For an application's own test suite. `pemba.testing` needs no test framework:
 
@@ -1113,7 +1113,7 @@ the meaning of anything bumps it.
 Integers are JSON numbers (a revision above 2^53 loses precision in JavaScript; none is
 near that). Strings are UTF-8 with only `"`, `\` and control characters escaped.
 
-### 3.2 Reason line (`CheckTrace::reason`, Python `CheckTrace.reason()`, unreleased)
+### 3.2 Reason line (`CheckTrace::reason`, Python `CheckTrace.reason()`, since 0.4.0)
 
 One line, no trailing newline, for showing an end user why a check came out as it did, for
 example an AI tool refusing an action. It is derived from the same granting path as

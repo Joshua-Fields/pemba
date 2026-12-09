@@ -12,7 +12,7 @@ together. If you have one application and one database, that is the reason to pi
 
 | Release | What it added |
 |---|---|
-| 0.4.0 | Pin a Postgres server's certificate, `Engine.close`, and deletes inside your own transaction |
+| 0.4.0 | Pin a Postgres server's certificate, `Engine.close`, deletes inside your own transaction, one-line check reasons and test helpers |
 | 0.3.0 | Fewer Postgres round trips on deep hierarchies, and a FastAPI helper |
 | 0.2.0 | Async Python: `write_async` for psycopg, asyncpg and SQLAlchemy async transactions, and `pemba.aio` read helpers |
 | 0.1.0 | First stable API: audited Rust constructors, `check_str`, user guides and the documentation site |
@@ -34,6 +34,10 @@ In 0.4.0:
   dropped straight after it.
 - **Deletes inside your own transaction.** Delete an application row and its relationships in
   one commit, with `delete_relationships(conn=)` or `delete_relationships_async`.
+- **One-line reasons.** `CheckTrace.reason()` says why a check was allowed or denied, short
+  enough to show an end user.
+- **Test helpers.** `pemba.testing` asserts a permission and explains a wrong answer, and gives
+  each test a fresh Postgres schema; `pemba.pytest_plugin` wraps it as fixtures.
 
 In 0.3.0:
 
