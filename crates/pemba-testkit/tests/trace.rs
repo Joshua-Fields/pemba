@@ -650,3 +650,124 @@ fn a_memo_hit_refers_to_the_node_that_settled_its_side() {
     assert_eq!(nodes[of as usize].result, Some(true), "{}", t.render());
     assert!(!nodes[of as usize].provisional);
 }
+
+/// `CheckTrace::reason` (`docs/06-api.md` §3.2) over the snapshot fixtures: the relationships
+/// that granted, or what removed a grant and where nothing matched.
+#[test]
+fn snapshot_reasons() {
+    let cases = [
+        ("google_docs.yaml", "document:arch#view@user:frank"),
+        ("google_docs.yaml", "document:arch#view@user:carol"),
+        ("google_docs.yaml", "document:press#view@user:ivan"),
+        ("google_docs.yaml", "folder:specs#edit@user:dave"),
+        ("google_docs.yaml", "document:secret#view@user:frank"),
+        ("nested_groups_cycle.yaml", "group:a#member@user:bob"),
+        ("nested_groups_cycle.yaml", "group:a#member@user:eve"),
+        ("nested_groups_cycle.yaml", "document:d#view@user:bob"),
+        ("nested_groups_cycle.yaml", "group:x#member@group:x#member"),
+        ("nested_groups_cycle.yaml", "group:x#member@user:bob"),
+        ("exclusion_banned.yaml", "document:d#view@user:anne"),
+        ("exclusion_banned.yaml", "document:d#view@user:eve"),
+        ("exclusion_banned.yaml", "document:d#view@user:mallory"),
+        ("exclusion_banned.yaml", "document:d#view@user:zed"),
+        ("exclusion_banned.yaml", "document:locked#view@user:anne"),
+        ("all_arrow.yaml", "document:many#approved@user:anne"),
+        ("all_arrow.yaml", "document:many#approved@user:bob"),
+        ("all_arrow.yaml", "document:none#approved@user:anne"),
+    ];
+    let text = cases
+        .iter()
+        .map(|(name, q)| format!("{q}\n  {}", trace(&fixture(name), q).reason()))
+        .collect::<Vec<_>>()
+        .join("\n");
+    insta::assert_snapshot!(text);
+}
+
+/// The reason is one line, starts with the verdict's wording, and for an allowed answer
+/// names only stored relationships that are in the trace.
+#[test]
+fn reasons_are_one_line_and_name_traced_tuples() {
+    let e = engine(
+        "definition user {}
+         definition group { relation member: user | group#member }
+         definition doc {
+             relation viewer: user | group#member
+             relation banned: user
+             permission view = viewer - banned
+         }",
+        &[
+            "doc:a#viewer@group:eng#member",
+            "group:eng#member@group:core#member",
+            "group:core#member@user:anne",
+            "doc:a#banned@user:bob",
+            "doc:a#viewer@user:bob",
+        ],
+    );
+    let t = trace(&e, "doc:a#view@user:anne");
+    let r = t.reason();
+    assert_eq!(
+        r,
+        "user:anne has view on doc:a: granted by doc:a#viewer@group:eng#member, \
+         group:eng#member@group:core#member, group:core#member@user:anne"
+    );
+    let tuples: Vec<&str> = t
+        .nodes()
+        .iter()
+        .filter_map(|n| n.tuple.as_deref())
+        .collect();
+    for part in r.split(": granted by ").nth(1).unwrap().split(", ") {
+        assert!(tuples.contains(&part), "{part} not in the trace");
+    }
+
+    let r = trace(&e, "doc:a#view@user:bob").reason();
+    assert_eq!(
+        r,
+        "user:bob does not have view on doc:a: removed by doc:a#banned@user:bob"
+    );
+    let r = trace(&e, "doc:a#view@user:zed").reason();
+    assert!(!r.contains('\n'));
+    assert!(
+        r.starts_with("user:zed does not have view on doc:a: no relationship found for "),
+        "{r}"
+    );
+}
+
+/// Long lists are cut to five items and counted; a truncated trace says so.
+#[test]
+fn reasons_cap_lists_and_flag_truncation() {
+    let schema = "definition user {}
+        definition doc {
+            relation raa: user
+            relation rbb: user
+            relation rcc: user
+            relation rdd: user
+            relation ree: user
+            relation rff: user
+            relation rgg: user
+            permission view = raa + rbb + rcc + rdd + ree + rff + rgg
+        }";
+    let e = engine(schema, &[]);
+    let r = trace(&e, "doc:x#view@user:anne").reason();
+    assert_eq!(
+        r,
+        "user:anne does not have view on doc:x: no relationship found for doc:x#raa, doc:x#rbb, \
+         doc:x#rcc, doc:x#rdd, doc:x#ree and 2 more"
+    );
+
+    let tuples: Vec<Relationship> = Vec::new();
+    let small = engine_with(
+        schema,
+        &tuples,
+        EngineConfig::default().with_max_trace_nodes(3),
+    );
+    let (_, t) = small
+        .check_with_trace(request("doc:x#view@user:anne"))
+        .unwrap();
+    assert!(t.truncated);
+    assert!(
+        t.reason()
+            .ends_with(" (trace incomplete: node limit reached)"),
+        "{}",
+        t.reason()
+    );
+}

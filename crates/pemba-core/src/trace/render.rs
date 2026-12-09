@@ -271,7 +271,7 @@ fn suffixes(n: &TraceNode, shown: &TraceNode) -> Vec<String> {
 }
 
 /// The ids of the children that decided `n`'s value.
-fn decisive(n: &TraceNode) -> Vec<u32> {
+pub(super) fn decisive(n: &TraceNode) -> Vec<u32> {
     let evaluated: Vec<&TraceNode> = n
         .children
         .iter()

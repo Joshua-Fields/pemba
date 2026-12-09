@@ -343,6 +343,11 @@ impl CheckTrace {
     fn render(&self) -> String {
         self.inner.render()
     }
+    /// One line saying why the check was allowed or denied, for showing an end user
+    /// (`docs/06-api.md` §3.2). The wording may change between releases.
+    fn reason(&self) -> String {
+        self.inner.reason()
+    }
     fn __repr__(&self) -> String {
         format!(
             "CheckTrace(allowed={}, revision={}, nodes={})",

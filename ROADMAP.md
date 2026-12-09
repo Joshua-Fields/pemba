@@ -55,6 +55,16 @@ Filter your application's queries by permission inside the database, instead of 
 rows in application code. SQLite comes first. Results must agree with `lookup_resources`,
 and pagination and ordering must stay correct at a fixed revision.
 
+**Candidate: reads inside your own transaction**
+
+Today `check` and the lookups read committed data on pemba's own connections, so code that
+has just written a row and its relationships in an open transaction cannot check them until
+it commits. A `check(..., conn=)` and an async form would read through the caller's
+connection and see its uncommitted writes. This changes a core guarantee (engine reads never
+see uncommitted data) and needs a design first: revisions for uncommitted writes, caching,
+and what a rollback means for an answer already given. Not scheduled until a real use needs
+it.
+
 **After that**
 
 Priorities will follow [issues](https://github.com/Joshua-Fields/pemba/issues) and feedback

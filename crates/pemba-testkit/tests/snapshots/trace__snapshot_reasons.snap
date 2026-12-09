@@ -1,0 +1,40 @@
+---
+source: crates/pemba-testkit/tests/trace.rs
+expression: text
+---
+document:arch#view@user:frank
+  user:frank has view on document:arch: granted by document:arch#commenter@user:frank
+document:arch#view@user:carol
+  user:carol does not have view on document:arch: removed by document:arch#blocked@user:carol
+document:press#view@user:ivan
+  user:ivan has view on document:press: granted by document:press#viewer@user:*
+folder:specs#edit@user:dave
+  user:dave has edit on folder:specs: granted by folder:engineering#editor@group:eng#member, group:eng#member@group:eng_leads#member, group:eng_leads#member@user:dave
+document:secret#view@user:frank
+  user:frank does not have view on document:secret: removed by document:secret#blocked@group:contractors#member, group:contractors#member@user:frank
+group:a#member@user:bob
+  user:bob has member on group:a: granted by group:a#member@group:b#member, group:b#member@user:bob
+group:a#member@user:eve
+  user:eve does not have member on group:a: no relationship found for group:a#member, group:b#member, group:c#member
+document:d#view@user:bob
+  user:bob has view on document:d: granted by document:d#viewer@group:a#member, group:a#member@group:b#member, group:b#member@user:bob
+group:x#member@group:x#member
+  group:x#member has member on group:x: the subject itself
+group:x#member@user:bob
+  user:bob does not have member on group:x: no relationship found for group:x#member
+document:d#view@user:anne
+  user:anne has view on document:d: granted by document:d#viewer@user:anne
+document:d#view@user:eve
+  user:eve does not have view on document:d: removed by document:d#banned@user:eve
+document:d#view@user:mallory
+  user:mallory does not have view on document:d: removed by document:d#banned@group:blocked#member, group:blocked#member@user:mallory
+document:d#view@user:zed
+  user:zed does not have view on document:d: no relationship found for document:d#viewer, group:staff#member, document:d#editor
+document:locked#view@user:anne
+  user:anne does not have view on document:locked: removed by document:locked#banned@user:*
+document:many#approved@user:anne
+  user:anne has approved on document:many: granted by group:g1#member@user:anne, group:g2#member@user:anne, group:g3#member@user:anne
+document:many#approved@user:bob
+  user:bob does not have approved on document:many: no relationship found for group:g1#member
+document:none#approved@user:anne
+  user:anne does not have approved on document:none: no relationship found for document:none#approver_group

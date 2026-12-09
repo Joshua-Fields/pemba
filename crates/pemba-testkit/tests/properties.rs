@@ -2042,6 +2042,36 @@ mod trace {
                             v.join("\n"),
                             trace.render()
                         );
+                        // The one-line reason agrees with the answer and names only
+                        // relationships the trace recorded.
+                        let reason = trace.reason();
+                        let verb = if want { "has" } else { "does not have" };
+                        let head = format!(
+                            "{} {verb} {} on {}",
+                            trace.subject, trace.permission, trace.resource
+                        );
+                        prop_assert!(
+                            reason.starts_with(&head) && !reason.contains('\n'),
+                            "[{}] {}: {}",
+                            store,
+                            at,
+                            reason
+                        );
+                        if let Some(granted) = reason
+                            .strip_suffix(" (trace incomplete: node limit reached)")
+                            .unwrap_or(&reason)
+                            .split(": granted by ")
+                            .nth(1)
+                        {
+                            let tuples: Vec<&str> = trace
+                                .nodes()
+                                .iter()
+                                .filter_map(|n| n.tuple.as_deref())
+                                .collect();
+                            for t in granted.split(" and ").next().unwrap_or("").split(", ") {
+                                prop_assert!(tuples.contains(&t), "[{}] {}: {}", store, at, t);
+                            }
+                        }
                         if store == "capped" {
                             prop_assert!(trace.nodes().len() <= 2 * CAP, "[capped] {}", at);
                         } else {

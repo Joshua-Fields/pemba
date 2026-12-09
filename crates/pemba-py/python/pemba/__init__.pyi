@@ -188,6 +188,13 @@ class CheckTrace:
         """The trace as dicts and lists, in the shape `pemba check --json` prints."""
     def render(self) -> str:
         """The text `pemba check --explain` prints, without colour."""
+    def reason(self) -> str:
+        """One line saying why the check was allowed or denied, for showing an end user.
+
+        Allowed: the stored relationships on the granting path. Denied: what an exclusion
+        removed, and the relations on the path that held no matching relationship. Lists
+        past five items are counted. The wording may change between releases: match on
+        `root` or `to_dict()`, not on this text."""
 
 @final
 class CheckResult:
