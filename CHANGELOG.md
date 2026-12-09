@@ -11,6 +11,18 @@ versions are on the [releases page](https://github.com/Joshua-Fields/pemba/relea
 
 ## [Unreleased]
 
+### Added
+
+- `CheckTrace::reason()` in Rust and `CheckTrace.reason()` in Python: one line saying why a
+  check was allowed (the relationships that granted it) or denied (what an exclusion removed,
+  and the relations that held no match), for showing an end user (`docs/06-api.md` §3.2). The
+  wording may change between releases.
+- `pemba.testing` in Python: `assert_allowed` and `assert_denied`, which fail with the reason
+  and the `--explain` tree, and `postgres_schema` / `postgres_engine`, which give a test a fresh
+  Postgres schema and drop it afterwards. `pemba.pytest_plugin` wraps them as opt-in fixtures
+  (`docs/06-api.md` §2.6). No new dependency: the Postgres helpers use psycopg 3 or psycopg2 if
+  installed.
+
 ## [0.4.0] - YYYY-MM-DD
 
 Connect to a managed Postgres server the platform trust store cannot verify, close an engine at

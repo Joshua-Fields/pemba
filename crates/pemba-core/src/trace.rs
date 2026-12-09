@@ -6,6 +6,7 @@
 //! empty and inlined, so tracing costs nothing when it is off; `check_with_trace` uses the
 //! [`Recorder`], which builds the tree.
 
+mod reason;
 mod record;
 mod render;
 
@@ -226,6 +227,16 @@ impl CheckTrace {
     /// nodes and memo references dimmed.
     pub fn render_ansi(&self) -> String {
         render::render(self, true)
+    }
+
+    /// One line saying why the check was allowed or denied, for showing an end user
+    /// (`docs/06-api.md` §3.2). Allowed: the stored relationships on the granting path.
+    /// Denied: what an exclusion removed, and the relations on the path that held no
+    /// matching relationship. Lists past five items are counted, not shown. The wording is
+    /// for people and may change between releases; match on [`nodes`](Self::nodes) or
+    /// [`to_json`](Self::to_json), not on this text.
+    pub fn reason(&self) -> String {
+        reason::reason(self)
     }
 
     /// The public JSON form (`docs/06-api.md` §3.1): every key always present, in a fixed

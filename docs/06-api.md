@@ -151,6 +151,7 @@ impl CheckTrace {
     pub fn to_json(&self) -> String;          // §3.1
     pub fn render(&self) -> String;           // what `pemba check --explain` prints
     pub fn render_ansi(&self) -> String;      // the same with ANSI colour
+    pub fn reason(&self) -> String;           // one line for an end user (§3.2), unreleased
 }
 #[non_exhaustive] pub struct TraceNode {
     pub id: u32, pub node: String, pub kind: TraceKind, pub expr: Option<String>,
@@ -696,6 +697,7 @@ class CheckTrace:                         # frozen; T4.1
     allowed: bool; revision: Revision; truncated: bool; root: "TraceNode"
     def to_dict(self) -> dict[str, Any]: ...  # exactly the `pemba check --json` shape (§3.1)
     def render(self) -> str: ...              # exactly the `--explain` text, no colour
+    def reason(self) -> str: ...              # one line for an end user (§3.2), unreleased
 
 class TraceNode:                          # frozen; fields as in §3.1, `duration_ns: int`
     id: int; node: str; kind: str; expr: str | None; role: str | None
@@ -959,6 +961,40 @@ committed transaction exactly this way
 (<https://www.sqlite.org/howtocorrupt.html>, §2.2–2.3). Windows locks per handle and is
 not affected, but the same rule applies so code stays portable.
 
+### 2.6 Test helpers (`pemba.testing`, `pemba.pytest_plugin`, unreleased)
+
+For an application's own test suite. `pemba.testing` needs no test framework:
+
+```python
+def assert_allowed(engine, *query, at_least=None, at_exactly=None, msg=None) -> CheckTrace: ...
+def assert_denied(engine, *query, at_least=None, at_exactly=None, msg=None) -> CheckTrace: ...
+@contextmanager
+def postgres_schema(url, *, prefix="pemba_test") -> Iterator[str]: ...
+@contextmanager
+def postgres_engine(url, authz_schema=None, *, schema=None, pool_size=2, max_depth=50) -> Iterator[Engine]: ...
+```
+
+- `query` is a tuple string or resource, permission and subject, as for `check`; any other
+  count is a `TypeError`. The check runs through `check_with_trace`, so it has `check`'s
+  answer and errors: **an evaluation error propagates**, never becoming a pass or a failed
+  assertion (fail closed). On the wrong answer the `AssertionError` holds `msg` (if given),
+  `expected allowed: ` or `expected denied: ` with `CheckTrace.reason()`, a blank line, and
+  `render()`.
+- `postgres_schema` creates `<prefix>_<32 hex>` and drops it with `CASCADE` on exit, even
+  after an exception. `prefix` must match `[a-z_][a-z0-9_]{0,29}` (`ValueError` otherwise),
+  so the name needs no escaping. It uses psycopg 3, else psycopg2, with autocommit; with
+  neither installed it raises `ImportError` naming them. pemba does not depend on either.
+- `postgres_engine` opens `Engine.postgres(url, schema=..., auto_migrate=True)` in the given
+  schema, or a fresh one from `postgres_schema` when `schema=None`, writes `authz_schema` if
+  given, and on exit calls `Engine.close()` before any drop. A given schema is not dropped.
+
+`pemba.pytest_plugin` wraps these as fixtures. It is opt-in (`pytest_plugins =
+["pemba.pytest_plugin"]` in a `conftest.py`); there is no `pytest11` entry point, so pemba
+never loads into a test run that did not ask for it. Fixtures: `pemba_postgres_url`
+(session scope; `PEMBA_TEST_POSTGRES_URL`, else the test is skipped), `pemba_authz_schema`
+(`None`), `pemba_postgres_schema` and `pemba_engine` (function scope). Applications
+override `pemba_postgres_url` and `pemba_authz_schema` to supply their own.
+
 ---
 
 ## 3. CLI (`pemba-cli`, binary name `pemba`)
@@ -1076,3 +1112,27 @@ the meaning of anything bumps it.
 
 Integers are JSON numbers (a revision above 2^53 loses precision in JavaScript; none is
 near that). Strings are UTF-8 with only `"`, `\` and control characters escaped.
+
+### 3.2 Reason line (`CheckTrace::reason`, Python `CheckTrace.reason()`, unreleased)
+
+One line, no trailing newline, for showing an end user why a check came out as it did, for
+example an AI tool refusing an action. It is derived from the same granting path as
+`render()` (`04` §3.8):
+
+- Allowed: `<subject> has <permission> on <resource>: granted by <tuples>`. The tuples are
+  the `tuple` values of `direct`, `wildcard` and `subject_set` nodes on the path, in
+  pre-order, without repeats. When the path reaches only a `self` node, the tail is `: the
+  subject itself`.
+- Denied: `<subject> does not have <permission> on <resource>: ` and then, joined by `; `,
+  `removed by <tuples>` (the grants on the subtracted side of an exclusion whose base was
+  `true`) and `no relationship found for <members>` (every `relation` on the path, and the
+  tupleset relation of an arrow with no related objects, as `type:id#relation`). With
+  neither, `no relationship grants it`.
+- Memo and cycle references are followed to the node they name, once; skipped and
+  provisional nodes contribute nothing. Each list shows at most five items, then
+  ` and N more`. A truncated trace appends ` (trace incomplete: node limit reached)`.
+
+An arrow's own tupleset tuple (`folder:specs#parent@folder:eng`) is not recorded in the
+trace, so an allowed line through an arrow names the grant on the related object but not
+the link to it. **The wording is for people and may change in any release**; programs should
+read `nodes()` / `to_json()` instead.
