@@ -1,22 +1,79 @@
 # 0.4.0 release record
 
-**0.4.0 is a release candidate. It is not merged, tagged or published.** This document
-supplies no approval. Published 0.3.0 and its [record](RELEASE-0.3.0.md) remain unchanged.
-When 0.4.0 is published, add a publication record here, as 0.3.0 did, and keep the text below
-as evidence.
+**0.4.0 is tagged: `v0.4.0` on `f4294d2afd361be0478ce5f320e6d61a9db5e4e7`, the merge of PR
+#119, on 2026-12-09.** The [publication record](#publication-record) below says what is published
+and what is still open. This document supplies no approval. Published 0.3.0 and its
+[record](RELEASE-0.3.0.md) remain unchanged. The text after the publication record is kept as
+evidence.
+
+## Publication record
+
+Read from public sources on 2026-12-09, while publication was still in progress. Update the PyPI
+part, and tick the boxes it names, once the wheels reach PyPI.
+
+**Approval.** The maintainer approved merging PR #119 at `fc23a1d` and tagging its merge, in a
+Claude Code session on 2026-12-09. There is no public approval comment.
+
+**Git and GitHub.** Tag `v0.4.0` is a lightweight tag on
+`f4294d2afd361be0478ce5f320e6d61a9db5e4e7`, the merge of PR #119. It was pushed by the maintainer;
+the session that prepared the release could not push tags. The
+[GitHub Release](https://github.com/Joshua-Fields/pemba/releases/tag/v0.4.0) was published at
+2026-12-09T16:14:46Z, is neither a draft nor a pre-release, and has `playground-0.4.0.tar.gz`. CI
+and Playground passed on `f4294d2` on `main`.
+
+**PyPI: not published at the time of this record.** `pypi.org/pypi/pemba/0.4.0/json` returned
+404. On the first attempt of the
+[wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449) every build passed
+except `build (macos-arm64)`, which GitHub cancelled with "The job was not acquired by Runner of
+type hosted even after multiple attempts"; the smoke jobs and `publish to PyPI` were skipped, so
+nothing was uploaded. The failed jobs were re-run on the same tag (attempt 2), whose builds
+passed; its smoke jobs were running when this was written. The protected `pypi` environment has
+not been reviewed.
+
+**crates.io** (`crates.io/api/v1/crates/<name>/0.4.0`). All nine shipping crates have 0.4.0, none
+yanked. They were uploaded with `cargo publish --workspace`, which chose its own order: it differs
+from the sequence in step 4 of the 0.3.0 record (`pemba-fixtures` before `pemba-store-sqlite`, and
+`pemba` before `pemba-store-postgres`), and every upload was accepted. They went up before any PyPI
+file, while the wheels run was still building.
+
+| Crate | Uploaded (UTC) |
+|---|---|
+| `pemba-schema` | 2026-12-09T16:14:36Z |
+| `pemba-core` | 2026-12-09T16:14:39Z |
+| `pemba-sqlite-common` | 2026-12-09T16:14:41Z |
+| `pemba-store-memory` | 2026-12-09T16:14:42Z |
+| `pemba-fixtures` | 2026-12-09T16:14:45Z |
+| `pemba-store-sqlite` | 2026-12-09T16:14:45Z |
+| `pemba` | 2026-12-09T16:14:48Z |
+| `pemba-store-postgres` | 2026-12-09T16:14:49Z |
+| `pemba-cli` | 2026-12-09T16:14:51Z |
+
+### Post-publication checks
+
+None has been run. They are for the maintainer, after PyPI:
+
+- [ ] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
+- [ ] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
+- [ ] `cargo add pemba@0.4.0`, `cargo check`
+- [ ] docs.rs pages for the eight library crates and `pemba-cli`
+- [ ] `joshua-fields.github.io/pemba/` and `/pemba/v/0.4.0/` show 0.4.0 and `f4294d2`
+- [ ] `examples/django` from the tag against pemba 0.4.0 from PyPI
 
 ## Decisions for the maintainer
 
-None of these has been made by this record or by green CI.
+Ticked items are decisions the maintainer stated. Neither this record nor green CI makes any of
+them.
 
-- [ ] **Delete-in-transaction is in this release.** The maintainer chose 0.4.0 without it, and it reached
-  `main` when #107 merged. This candidate is built from `main`, so it ships unless it is reverted
-  here. Needle does not need it. OQ-069 also still reads "open for maintainer review".
-- [ ] **What the next versions are called.** M8 had 0.5.0, and the Django helper had 0.4.0. Here,
-  neither has a version. `docs/08-milestones.md` and `ROADMAP.md` say so.
+- [x] **Delete-in-transaction is in this release.** Accepted by the maintainer on 2026-11-04. It
+  reached `main` when #107 merged, and OQ-069 is accepted. Needle does not need it.
+- [x] **What the next versions are called.** Decided by the maintainer on 2026-11-04: 0.5.0 is the
+  Django helper (`pemba.contrib.django`, Tasks 3 and 4 of its plan), and 0.6.0 is authorised
+  queries (M8). `docs/08-milestones.md` and `ROADMAP.md` say so.
 - [x] **The release date.** 2026-12-09, set by the maintainer on 2026-12-09. The release notes
   are extracted from that `CHANGELOG.md` section.
-- [ ] **Explicit approval of the exact candidate SHA** before merge, tag and publication.
+- [x] **Explicit approval of the exact candidate SHA.** On 2026-12-09 the maintainer approved,
+  in a Claude Code session, merging PR #119 at `fc23a1d` and tagging the merge, `f4294d2`. There
+  is no public approval comment, as 0.3.0 had.
 - [ ] **Text on `main` between merge and publication.** `README.md` and the guides name 0.4.0
   and point to the releases page for what is published, and `ROADMAP.md` lists 0.4.0 under
   releases. That text stays true after publication and is visible on `main` before it. Merge
@@ -24,7 +81,8 @@ None of these has been made by this record or by green CI.
 
 Still open, for the maintainer alone:
 
-- [ ] Protected `pypi` environment review of the tag artifacts.
+- [ ] Protected `pypi` environment review of the tag artifacts. Not reached yet: see the
+  [publication record](#publication-record).
 - [ ] Authenticated registry ownership, publisher, access and 2FA settings.
 - [ ] Announcement decision.
 
@@ -39,9 +97,12 @@ result for that cell from #118; the tag's wheel workflow runs it again before Py
 
 ## Scope and compatibility
 
-- **In:** `pinned_certificate_pem` (T10.5, ADR-017, OQ-070), `Engine::close` (T10.3, OQ-068) and
-  delete-in-transaction (T10.4, OQ-069).
-- **Out:** authorised queries (M8) and the Django helper.
+- **In:** `pinned_certificate_pem` (T10.5, ADR-017, OQ-070), `Engine::close` (T10.3, OQ-068),
+  delete-in-transaction (T10.4, OQ-069), and from #118 the `CheckTrace` reason line
+  (`CheckTrace::reason`, Python `CheckTrace.reason()`, `06` §3.2) and `pemba.testing` with
+  `pemba.pytest_plugin` (`06` §2.6). #118 also moved the SQLite store to `rusqlite` 0.41 (SQLite
+  3.54.1, RUSTSEC-2026-0459) and updated `serde_json` and `serde` past their advisories.
+- **Out:** the Django helper (0.5.0) and authorised queries (M8, 0.6.0).
 - **Compatibility:** additive. `PostgresConfig` is `#[non_exhaustive]`, `WritableStore::close` is
   a provided method, and storage formats and migrations are unchanged from 0.3.0.
 - **Behaviour without the new options:** unchanged, including verification against the platform
