@@ -53,7 +53,12 @@ In 0.3.0:
 
 This is the intended order, with no promised dates.
 
-**Authorised queries**
+**Django helper (0.5.0)**
+
+`pemba.contrib.django`, a helper for Django applications. It builds on writes and deletes inside
+your own transaction.
+
+**Authorised queries (0.6.0)**
 
 Filter your application's queries by permission inside the database, instead of filtering
 rows in application code. SQLite comes first. Results must agree with `lookup_resources`,

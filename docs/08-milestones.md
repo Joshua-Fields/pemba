@@ -942,8 +942,8 @@ Outlines only. Detailed tasks and acceptance criteria get written when each mile
 starts, against the spec as it stands then.
 
 ### M8 — Authorised queries
-- Intended headline of a later release; 0.4.0 does not include it (maintainer decision,
-  2026-11-04). The version is not set. Nothing is implemented.
+- Intended headline of 0.6.0 (maintainer decision, 2026-11-04; 0.5.0 is the Django helper, see
+  M10). Nothing is implemented.
 - Filter application queries by permission inside the database (SQL predicates or a
   join against `lookup_resources`) instead of filtering rows in application code.
 - Must agree with `lookup_resources` under the reference evaluator; SQLite first.
@@ -996,7 +996,9 @@ starts, against the spec as it stands then.
 - **0.4.0 release preparation.** The maintainer chose 0.4.0 from `main` on 2026-11-04, for the
   certificate pin. It also carries `Engine::close` and delete-in-transaction, which were already
   on `main`. [Release preparation](RELEASE-0.4.0.md) follows `09` §4.1; it authorises no merge,
-  tag or publication.
+  tag or publication. On 2026-12-09 the maintainer added the `CheckTrace` reason line and
+  `pemba.testing` (#118), and `v0.4.0` was tagged on `f4294d2`. Publication is recorded in
+  [`RELEASE-0.4.0.md`](RELEASE-0.4.0.md#publication-record).
 - **T10.5 Pin a Postgres server's certificate (0.4.0).** Spec: `06` §1, `10` §2.1; decisions: ADR-017,
   OQ-070. No on-disk format change. Acceptance criteria:
   - Rust `PostgresConfig::pinned_certificate_pem` and Python `Engine.postgres(pinned_certificate_pem=)`
@@ -1007,6 +1009,9 @@ starts, against the spec as it stands then.
     without its key are all refused.
   - Unusable PEM fails at open, without quoting the PEM or the DSN. No path falls back to the
     platform store or plaintext, and none skips verification.
+- **Django helper (0.5.0).** `pemba.contrib.django`, Tasks 3 and 4 of its plan (maintainer
+  decision, 2026-11-04). Nothing is implemented. Delete-in-transaction ships in 0.4.0 (accepted
+  the same day), and the helper builds on it (OQ-069).
 - **Top post-release performance item: fewer round trips per check on deep hierarchies**
   (batched arrow reads per level, or a recursive query). On Postgres a check's cost is
   its round trips (OQ-056). With the statement cache and bulk writes, a direct check is
