@@ -8,9 +8,8 @@ evidence.
 
 ## Publication record
 
-Read from public sources on 2026-12-09, while publication was still in progress. The PyPI part
-and the first three post-publication checks were updated on 2026-12-11, after the wheels reached
-PyPI.
+Read from public sources on 2026-12-09, and the PyPI part on 2026-12-11. The first three
+post-publication checks were run on 2026-12-11, after the wheels reached PyPI.
 
 **Approval.** The maintainer approved merging PR #119 at `fc23a1d` and tagging its merge, in a
 Claude Code session on 2026-12-09. There is no public approval comment.
@@ -22,8 +21,21 @@ the session that prepared the release could not push tags. The
 2026-12-09T16:14:46Z, is neither a draft nor a pre-release, and has `playground-0.4.0.tar.gz`. CI
 and Playground passed on `f4294d2` on `main`.
 
-**PyPI** (`pypi.org/pypi/pemba/0.4.0/json`, read 2026-12-11). `pemba` 0.4.0 is published with
-five abi3 wheels and the sdist, uploaded 2026-12-11T09:46:21Z to 09:46:29Z:
+**PyPI** (`pypi.org/pypi/pemba/0.4.0/json`). Published on 2026-12-11 by attempt 4 of the
+[wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449), whose `pypi`
+environment deployment shows as approved by `Joshua-Fields`. Earlier attempts uploaded nothing:
+
+- Attempt 1 (2026-12-09): `build (macos-arm64)` was never acquired by a hosted runner, so the
+  smoke jobs and `publish to PyPI` were skipped.
+- Attempt 2 (2026-12-09): all four macOS smoke jobs were never acquired by a hosted runner, so
+  `publish to PyPI` was skipped.
+- Attempt 3 (started 2026-12-09): every smoke job passed that day. The deployment was approved
+  on 2026-12-11, and `publish to PyPI` then failed while generating attestations, before any
+  upload, in `pypa/gh-action-pypi-publish`:
+  `rekor.sigstore.dev` answered `500 Server Error` ("unexpected result from transparency log").
+- Attempt 4 (2026-12-11): `publish to PyPI` re-ran on the same artifacts and passed.
+
+None of these files is yanked:
 
 | File | Uploaded (UTC) |
 |---|---|
@@ -34,18 +46,11 @@ five abi3 wheels and the sdist, uploaded 2026-12-11T09:46:21Z to 09:46:29Z:
 | `pemba-0.4.0-cp311-abi3-win_amd64.whl` | 2026-12-11T09:46:27Z |
 | `pemba-0.4.0.tar.gz` | 2026-12-11T09:46:29Z |
 
-Earlier, on 2026-12-09, the PyPI URL returned 404. On the first attempt of the
-[wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449) every build passed
-except `build (macos-arm64)`, which GitHub cancelled with "The job was not acquired by Runner of
-type hosted even after multiple attempts"; the smoke jobs and `publish to PyPI` were skipped, so
-nothing was uploaded then. The failed jobs were re-run on the same tag. The review of the protected
-`pypi` environment is a human item below; this record does not show who reviewed it.
-
 **crates.io** (`crates.io/api/v1/crates/<name>/0.4.0`). All nine shipping crates have 0.4.0, none
 yanked. They were uploaded with `cargo publish --workspace`, which chose its own order: it differs
 from the sequence in step 4 of the 0.3.0 record (`pemba-fixtures` before `pemba-store-sqlite`, and
-`pemba` before `pemba-store-postgres`), and every upload was accepted. They went up before any PyPI
-file, while the wheels run was still building.
+`pemba` before `pemba-store-postgres`), and every upload was accepted. They went up two days before
+the PyPI files, while the wheels run was still building.
 
 | Crate | Uploaded (UTC) |
 |---|---|
@@ -98,8 +103,8 @@ them.
 
 Still open, for the maintainer alone:
 
-- [ ] Protected `pypi` environment review of the tag artifacts. The wheels reached PyPI on
-  2026-12-11, so the publish job ran; the maintainer confirms the review here.
+- [x] Protected `pypi` environment review of the tag artifacts. Approved by the maintainer on
+  2026-12-11, per the wheels run's deployment record.
 - [ ] Authenticated registry ownership, publisher, access and 2FA settings.
 - [ ] Announcement decision.
 
