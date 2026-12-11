@@ -4,19 +4,20 @@ Internal release and process state. The visitor-facing page is
 [`ROADMAP.md`](../ROADMAP.md); keep task IDs, gates and approval language here or in
 [`08-milestones.md`](08-milestones.md), not there.
 
-## Current state (2026-12-09)
+## Current state (2026-12-11)
 
-- **Latest release published on every registry: 0.3.0**, tagged on `7d0b3c6` and published 2026-11-03: public docs
+- **Latest published release: 0.4.0**, tagged `v0.4.0` on `f4294d2` (the merge of PR #119) on
+  2026-12-09: the certificate pin (T10.5), `Engine::close` (T10.3), delete-in-transaction (T10.4),
+  the `CheckTrace` reason line and `pemba.testing` (#118), and the `rusqlite` 0.41 security bump.
+  The GitHub Release and all nine crates were published on 2026-12-09, and PyPI on 2026-12-11.
+  Tag, release, registry state and what is still open (registry verification, post-publication
+  checks, announcement) are recorded in
+  [`RELEASE-0.4.0.md`](RELEASE-0.4.0.md#publication-record).
+- **Previous release: 0.3.0**, tagged on `7d0b3c6` and published 2026-11-03: public docs
   cleanup; fewer Postgres round trips on deep hierarchies (T10.1, OQ-056); FastAPI helper (T10.2,
   `06` §2.4). Tag, GitHub Release, registry versions and post-publication checks are recorded in
   [`RELEASE-0.3.0.md`](RELEASE-0.3.0.md#publication-record), with the human-only items still open.
   Announcement remains a human step.
-- **0.4.0 is tagged:** `v0.4.0` on `f4294d2`, the merge of PR #119, on 2026-12-09. It carries
-  the certificate pin (T10.5), `Engine::close` (T10.3), delete-in-transaction (T10.4), the
-  `CheckTrace` reason line and `pemba.testing` (#118), and the `rusqlite` 0.41 security bump. The
-  GitHub Release and all nine crates are published. Tag, release, registry state and what is
-  still open (PyPI, registry verification, announcement) are recorded in
-  [`RELEASE-0.4.0.md`](RELEASE-0.4.0.md#publication-record).
 - **OQ-066 is accepted** (2026-11-02): no consistent regression across three benchmark runs. Watch
   `wide_groups_10k_below_head` in future runs.
 - **M7 remains open.** T7.17 (announcement, private reporting, labels, triage ownership) is

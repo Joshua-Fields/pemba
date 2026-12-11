@@ -8,8 +8,7 @@ evidence.
 
 ## Publication record
 
-Read from public sources on 2026-12-09, while publication was still in progress. Update the PyPI
-part, and tick the boxes it names, once the wheels reach PyPI.
+Read from public sources on 2026-12-09, and the PyPI part on 2026-12-11.
 
 **Approval.** The maintainer approved merging PR #119 at `fc23a1d` and tagging its merge, in a
 Claude Code session on 2026-12-09. There is no public approval comment.
@@ -21,20 +20,35 @@ the session that prepared the release could not push tags. The
 2026-12-09T16:14:46Z, is neither a draft nor a pre-release, and has `playground-0.4.0.tar.gz`. CI
 and Playground passed on `f4294d2` on `main`.
 
-**PyPI: not published at the time of this record.** `pypi.org/pypi/pemba/0.4.0/json` returned
-404. On the first attempt of the
-[wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449) every build passed
-except `build (macos-arm64)`, which GitHub cancelled with "The job was not acquired by Runner of
-type hosted even after multiple attempts"; the smoke jobs and `publish to PyPI` were skipped, so
-nothing was uploaded. The failed jobs were re-run on the same tag (attempt 2), whose builds
-passed; its smoke jobs were running when this was written. The protected `pypi` environment has
-not been reviewed.
+**PyPI** (`pypi.org/pypi/pemba/0.4.0/json`). Published on 2026-12-11 by attempt 4 of the
+[wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449), whose `pypi`
+environment deployment shows as approved by `Joshua-Fields`. Earlier attempts uploaded nothing:
+
+- Attempt 1 (2026-12-09): `build (macos-arm64)` was never acquired by a hosted runner, so the
+  smoke jobs and `publish to PyPI` were skipped.
+- Attempt 2 (2026-12-09): all four macOS smoke jobs were never acquired by a hosted runner, so
+  `publish to PyPI` was skipped.
+- Attempt 3 (2026-12-11): every smoke job passed and the deployment was approved, but
+  `pypa/gh-action-pypi-publish` failed while generating attestations, before any upload:
+  `rekor.sigstore.dev` answered `500 Server Error` ("unexpected result from transparency log").
+- Attempt 4 (2026-12-11): `publish to PyPI` re-ran on the same artifacts and passed.
+
+None of these files is yanked:
+
+| File | Uploaded (UTC) |
+|---|---|
+| `pemba-0.4.0-cp311-abi3-macosx_10_12_x86_64.whl` | 2026-12-11T09:46:21Z |
+| `pemba-0.4.0-cp311-abi3-macosx_11_0_arm64.whl` | 2026-12-11T09:46:23Z |
+| `pemba-0.4.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl` | 2026-12-11T09:46:24Z |
+| `pemba-0.4.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl` | 2026-12-11T09:46:26Z |
+| `pemba-0.4.0-cp311-abi3-win_amd64.whl` | 2026-12-11T09:46:27Z |
+| `pemba-0.4.0.tar.gz` | 2026-12-11T09:46:29Z |
 
 **crates.io** (`crates.io/api/v1/crates/<name>/0.4.0`). All nine shipping crates have 0.4.0, none
 yanked. They were uploaded with `cargo publish --workspace`, which chose its own order: it differs
 from the sequence in step 4 of the 0.3.0 record (`pemba-fixtures` before `pemba-store-sqlite`, and
-`pemba` before `pemba-store-postgres`), and every upload was accepted. They went up before any PyPI
-file, while the wheels run was still building.
+`pemba` before `pemba-store-postgres`), and every upload was accepted. They went up two days before
+the PyPI files, while the wheels run was still building.
 
 | Crate | Uploaded (UTC) |
 |---|---|
@@ -50,7 +64,7 @@ file, while the wheels run was still building.
 
 ### Post-publication checks
 
-None has been run. They are for the maintainer, after PyPI:
+None has been run. They are for the maintainer:
 
 - [ ] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
 - [ ] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
@@ -81,8 +95,8 @@ them.
 
 Still open, for the maintainer alone:
 
-- [ ] Protected `pypi` environment review of the tag artifacts. Not reached yet: see the
-  [publication record](#publication-record).
+- [x] Protected `pypi` environment review of the tag artifacts. Approved by the maintainer on
+  2026-12-11, per the wheels run's deployment record.
 - [ ] Authenticated registry ownership, publisher, access and 2FA settings.
 - [ ] Announcement decision.
 
