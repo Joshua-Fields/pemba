@@ -8,8 +8,9 @@ evidence.
 
 ## Publication record
 
-Read from public sources on 2026-12-09, while publication was still in progress. Update the PyPI
-part, and tick the boxes it names, once the wheels reach PyPI.
+Read from public sources on 2026-12-09, while publication was still in progress. The PyPI part
+and the first three post-publication checks were updated on 2026-12-11, after the wheels reached
+PyPI.
 
 **Approval.** The maintainer approved merging PR #119 at `fc23a1d` and tagging its merge, in a
 Claude Code session on 2026-12-09. There is no public approval comment.
@@ -21,14 +22,24 @@ the session that prepared the release could not push tags. The
 2026-12-09T16:14:46Z, is neither a draft nor a pre-release, and has `playground-0.4.0.tar.gz`. CI
 and Playground passed on `f4294d2` on `main`.
 
-**PyPI: not published at the time of this record.** `pypi.org/pypi/pemba/0.4.0/json` returned
-404. On the first attempt of the
+**PyPI** (`pypi.org/pypi/pemba/0.4.0/json`, read 2026-12-11). `pemba` 0.4.0 is published with
+five abi3 wheels and the sdist, uploaded 2026-12-11T09:46:21Z to 09:46:29Z:
+
+| File | Uploaded (UTC) |
+|---|---|
+| `pemba-0.4.0-cp311-abi3-macosx_10_12_x86_64.whl` | 2026-12-11T09:46:21Z |
+| `pemba-0.4.0-cp311-abi3-macosx_11_0_arm64.whl` | 2026-12-11T09:46:23Z |
+| `pemba-0.4.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl` | 2026-12-11T09:46:24Z |
+| `pemba-0.4.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl` | 2026-12-11T09:46:26Z |
+| `pemba-0.4.0-cp311-abi3-win_amd64.whl` | 2026-12-11T09:46:27Z |
+| `pemba-0.4.0.tar.gz` | 2026-12-11T09:46:29Z |
+
+Earlier, on 2026-12-09, the PyPI URL returned 404. On the first attempt of the
 [wheels run](https://github.com/Joshua-Fields/pemba/actions/runs/48346157449) every build passed
 except `build (macos-arm64)`, which GitHub cancelled with "The job was not acquired by Runner of
 type hosted even after multiple attempts"; the smoke jobs and `publish to PyPI` were skipped, so
-nothing was uploaded. The failed jobs were re-run on the same tag (attempt 2), whose builds
-passed; its smoke jobs were running when this was written. The protected `pypi` environment has
-not been reviewed.
+nothing was uploaded then. The failed jobs were re-run on the same tag. The review of the protected
+`pypi` environment is a human item below; this record does not show who reviewed it.
 
 **crates.io** (`crates.io/api/v1/crates/<name>/0.4.0`). All nine shipping crates have 0.4.0, none
 yanked. They were uploaded with `cargo publish --workspace`, which chose its own order: it differs
@@ -50,11 +61,17 @@ file, while the wheels run was still building.
 
 ### Post-publication checks
 
-None has been run. They are for the maintainer, after PyPI:
+The first three were run on 2026-12-11 in a clean Linux x86_64 container, from the public
+registries only (Python 3.13 in a fresh venv; Rust 1.99.0, the declared MSRV). The rest are still
+for the maintainer:
 
-- [ ] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
-- [ ] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
-- [ ] `cargo add pemba@0.4.0`, `cargo check`
+- [x] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
+  (installed the manylinux x86_64 wheel; the README example also ran on `Engine.memory()` and
+  `Engine.sqlite()`)
+- [x] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
+  (on rustc 1.97 it refuses with "requires rustc 1.99 or newer", as the MSRV says)
+- [x] `cargo add pemba@0.4.0`, `cargo check` (also passed with all eight library crates added;
+  every one resolved to 0.4.0)
 - [ ] docs.rs pages for the eight library crates and `pemba-cli`
 - [ ] `joshua-fields.github.io/pemba/` and `/pemba/v/0.4.0/` show 0.4.0 and `f4294d2`
 - [ ] `examples/django` from the tag against pemba 0.4.0 from PyPI
@@ -81,8 +98,8 @@ them.
 
 Still open, for the maintainer alone:
 
-- [ ] Protected `pypi` environment review of the tag artifacts. Not reached yet: see the
-  [publication record](#publication-record).
+- [ ] Protected `pypi` environment review of the tag artifacts. The wheels reached PyPI on
+  2026-12-11, so the publish job ran; the maintainer confirms the review here.
 - [ ] Authenticated registry ownership, publisher, access and 2FA settings.
 - [ ] Announcement decision.
 
