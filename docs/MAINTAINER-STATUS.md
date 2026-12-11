@@ -12,7 +12,7 @@ Internal release and process state. The visitor-facing page is
   The GitHub Release and all nine crates were published on 2026-12-09, and PyPI on 2026-12-11.
   The pip, `cargo install` and `cargo add` checks passed from the registries on 2026-12-11.
   Tag, release, registry state and what is still open (docs.rs, docs site and Django checks,
-  registry verification, announcement) are recorded in
+  announcement; registry ownership and 2FA were confirmed on 2026-12-11) are recorded in
   [`RELEASE-0.4.0.md`](RELEASE-0.4.0.md#publication-record).
 - **Previous release: 0.3.0**, tagged on `7d0b3c6` and published 2026-11-03: public docs
   cleanup; fewer Postgres round trips on deep hierarchies (T10.1, OQ-056); FastAPI helper (T10.2,

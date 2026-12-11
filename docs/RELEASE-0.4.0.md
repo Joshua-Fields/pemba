@@ -105,7 +105,11 @@ Still open, for the maintainer alone:
 
 - [x] Protected `pypi` environment review of the tag artifacts. Approved by the maintainer on
   2026-12-11, per the wheels run's deployment record.
-- [ ] Authenticated registry ownership, publisher, access and 2FA settings.
+- [x] Authenticated registry ownership, publisher, access and 2FA settings. Confirmed by the
+  maintainer on 2026-12-11: sole owner on PyPI and of all nine crates on crates.io, the only
+  PyPI trusted publisher is `Joshua-Fields/pemba` `wheels.yml` (environment `pypi`), no
+  unexpected PyPI or crates.io tokens, and 2FA on for PyPI and GitHub (crates.io signs in
+  through GitHub). The crates.io owner list was also checked publicly that day.
 - [ ] Announcement decision.
 
 ## Added after the candidate (2026-12-09)
