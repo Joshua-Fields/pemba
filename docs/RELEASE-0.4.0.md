@@ -28,8 +28,9 @@ environment deployment shows as approved by `Joshua-Fields`. Earlier attempts up
   smoke jobs and `publish to PyPI` were skipped.
 - Attempt 2 (2026-12-09): all four macOS smoke jobs were never acquired by a hosted runner, so
   `publish to PyPI` was skipped.
-- Attempt 3 (2026-12-11): every smoke job passed and the deployment was approved, but
-  `pypa/gh-action-pypi-publish` failed while generating attestations, before any upload:
+- Attempt 3 (started 2026-12-09): every smoke job passed that day. The deployment was approved
+  on 2026-12-11, and `publish to PyPI` then failed while generating attestations, before any
+  upload, in `pypa/gh-action-pypi-publish`:
   `rekor.sigstore.dev` answered `500 Server Error` ("unexpected result from transparency log").
 - Attempt 4 (2026-12-11): `publish to PyPI` re-ran on the same artifacts and passed.
 
