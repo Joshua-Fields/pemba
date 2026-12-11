@@ -8,7 +8,8 @@ evidence.
 
 ## Publication record
 
-Read from public sources on 2026-12-09, and the PyPI part on 2026-12-11.
+Read from public sources on 2026-12-09, and the PyPI part on 2026-12-11. The first three
+post-publication checks were run on 2026-12-11, after the wheels reached PyPI.
 
 **Approval.** The maintainer approved merging PR #119 at `fc23a1d` and tagging its merge, in a
 Claude Code session on 2026-12-09. There is no public approval comment.
@@ -65,11 +66,17 @@ the PyPI files, while the wheels run was still building.
 
 ### Post-publication checks
 
-None has been run. They are for the maintainer:
+The first three were run on 2026-12-11 in a clean Linux x86_64 container, from the public
+registries only (Python 3.13 in a fresh venv; Rust 1.99.0, the declared MSRV). The rest are still
+for the maintainer:
 
-- [ ] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
-- [ ] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
-- [ ] `cargo add pemba@0.4.0`, `cargo check`
+- [x] `pip install "pemba[fastapi]==0.4.0"`; import `pemba.testing` and `pemba.contrib.fastapi.Authz`
+  (installed the manylinux x86_64 wheel; the README example also ran on `Engine.memory()` and
+  `Engine.sqlite()`)
+- [x] `cargo install pemba-cli --version 0.4.0 --locked`; `pemba --version` prints `pemba 0.4.0`
+  (on rustc 1.97 it refuses with "requires rustc 1.99 or newer", as the MSRV says)
+- [x] `cargo add pemba@0.4.0`, `cargo check` (also passed with all eight library crates added;
+  every one resolved to 0.4.0)
 - [ ] docs.rs pages for the eight library crates and `pemba-cli`
 - [ ] `joshua-fields.github.io/pemba/` and `/pemba/v/0.4.0/` show 0.4.0 and `f4294d2`
 - [ ] `examples/django` from the tag against pemba 0.4.0 from PyPI
